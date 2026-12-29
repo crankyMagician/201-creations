@@ -28,29 +28,58 @@
       <div class="curtain curtain-left"></div>
       <div class="curtain curtain-right"></div>
 
-      <div class="entrance-seal-card baroque-frame">
-        <div class="seal-crest">
-          <span class="crest-crown">👑</span>
-          <div class="crest-number gold-foil-text">201</div>
-          <div class="crest-sub">CREATIONS</div>
+      <div class="entrance-seal-card baroque-frame" id="entrance-card">
+        <!-- DEFAULT VELVET ROPE GATE -->
+        <div id="entrance-step-main">
+          <div class="seal-crest">
+            <span class="crest-crown">👑</span>
+            <div class="crest-number gold-foil-text">201</div>
+            <div class="crest-sub">CREATIONS</div>
+          </div>
+          <p class="entrance-script">By Bloodline or Wire Transfer Only</p>
+          <div class="networth-check">
+            <span class="pulse-dot"></span>
+            <span id="networth-status">VERIFYING OFFSHORE LIQUIDITY... APPROVED (BARELY)</span>
+          </div>
+          <div class="entrance-actions">
+            <button id="btn-enter-sound" class="gold-btn gold-btn-primary">
+              ✦ ENTER AS A SOVEREIGN (ROYAL SOUND) ✦
+            </button>
+            <button id="btn-peasant-attempt" class="gold-btn gold-btn-ghost">
+              Sneak In Silently (Peasant Attempt)
+            </button>
+          </div>
+          <p class="entrance-disclaimer">
+            Notice: Front gates strictly prohibit silent peasants. Audio-enabled royalty receives complimentary champagne &amp; bullion rain.
+          </p>
         </div>
-        <p class="entrance-script">By Bloodline or Wire Transfer Only</p>
-        <div class="networth-check">
-          <span class="pulse-dot"></span>
-          <span id="networth-status">VERIFYING OFFSHORE LIQUIDITY... APPROVED (BARELY)</span>
+
+        <!-- BOUNCER REJECTION / SERVANT'S HATCH DETOUR -->
+        <div id="entrance-step-rejected" class="hidden">
+          <div class="bouncer-alert-pill">🚨 VELVET ROPE SECURITY ALERT 🚨</div>
+          <div class="denied-stamp">NO PEASANTS AT THE FRONT GATE</div>
+          <p class="bouncer-quote">
+            &ldquo;Habibi, you dare approach a 24-karat empire in <em>silence</em>? Even my solid-gold cheetah is embarrassed for you. Bribe the bouncer to enter like royalty — or crawl in through the back Servant&rsquo;s Hatch.&rdquo;
+          </p>
+          <div class="entrance-actions">
+            <button id="btn-bribe-bouncer" class="gold-btn gold-btn-primary">
+              💎 BRIBE THE BOUNCER ($10M) &amp; ENTER WITH SOUND
+            </button>
+            <button id="btn-servant-hatch" class="gold-btn gold-btn-secondary">
+              🧹 CRAWL THROUGH THE SERVANT&rsquo;S HATCH (SILENT)
+            </button>
+          </div>
         </div>
-        <div class="entrance-actions">
-          <button id="btn-enter-sound" class="gold-btn gold-btn-primary">
-            ✦ ENTER THE EMPIRE (WITH SOUND) ✦
-          </button>
-          <button id="btn-enter-silent" class="gold-btn gold-btn-ghost">
-            Enter Silently (Like a Peasant)
-          </button>
-        </div>
-        <p class="entrance-disclaimer">
-          Warning: Contains hazardous levels of 24-karat specular bloom &amp; a flushable solid-gold toilet.
-        </p>
       </div>
+    </div>
+
+    <!-- SERVANT'S PASS HUMILIATION BADGE (ONLY VISIBLE IF ENTERED VIA SERVANT'S HATCH) -->
+    <div id="servant-badge" class="servant-badge baroque-frame hidden">
+      <div class="sb-header">🧹 SERVANT&rsquo;S PASS • BACK HATCH ENTRY</div>
+      <div class="sb-sub">Do not breathe on the marble. Earn $15k or unmute to buy nobility.</div>
+      <button id="btn-upgrade-royalty" class="gold-btn gold-btn-primary sb-btn">
+        👑 BRIBE &amp; UPGRADE TO ROYALTY (SOUND ON)
+      </button>
     </div>
 
     <!-- =================================================================== -->
