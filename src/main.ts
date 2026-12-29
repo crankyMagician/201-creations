@@ -127,10 +127,40 @@ const persistSave = () => saveEmpireState(empireSave);
 const hudWealthEl = document.getElementById('hud-wealth')!;
 const hudRankEl = document.getElementById('hud-rank')!;
 const hudSpeedEl = document.getElementById('hud-speed')!;
+const servantBadgeEl = document.getElementById('servant-badge')!;
+
+let servantMode = false;
+let servantCrawlTimer = 0;
+
+function upgradeToRoyalty(enableAudio: boolean, reasonToast?: string): void {
+  if (!servantMode) return;
+  servantMode = false;
+  servantBadgeEl.classList.add('hidden');
+  if (enableAudio && !audio.isMusicPlaying()) {
+    audio.startMusic();
+    updateAudioButtons(true);
+  }
+  audio.playChampagnePop();
+  goldRain.makeItRain(1.4);
+  monument.pulseBling();
+  refreshWealthHud();
+  showToast(
+    reasonToast ?? '👑 NOBILITY PURCHASED — SERVANT PASS BURNED IN 24K FIRE!',
+  );
+}
 
 function refreshWealthHud(): void {
   hudWealthEl.textContent = formatGoldCash(empireSave.wealth);
-  hudRankEl.textContent = getOligarchRank(empireSave.wealth);
+  if (servantMode && empireSave.wealth >= 15_000) {
+    upgradeToRoyalty(
+      false,
+      '👑 YOU EARNED $15,000 & BOUGHT YOUR WAY OUT OF PEASANTRY — ROYALTY GRANTED!',
+    );
+    return;
+  }
+  hudRankEl.textContent = servantMode
+    ? 'UNINVITED SERVANT (SILENT)'
+    : getOligarchRank(empireSave.wealth);
 }
 refreshWealthHud();
 
@@ -298,8 +328,12 @@ function enterDriveMode(): void {
   controls.enabled = false;
   appMode = 'drive';
   syncBodyModeClasses();
-  audio.playCarHorn();
-  showToast('🚗 24K ROLLS-PHANTOM ENGAGED — DRIVE TO ANY OF THE 4 WINGS TO PLAY!');
+  if (!servantMode) audio.playCarHorn();
+  showToast(
+    servantMode
+      ? '🧹 SECURITY!! WHO GAVE THE BACK-HATCH SERVANT THE KEYS TO MY 24K DON-MOBILE?!'
+      : '🚗 24K ROLLS-PHANTOM ENGAGED — DRIVE TO ANY OF THE 4 WINGS TO PLAY!',
+  );
 }
 
 function exitDriveMode(): void {
@@ -362,11 +396,16 @@ function setOrbitMode(active: boolean, focusToilet = false): void {
 function triggerToiletFlush(): void {
   toilet.flush();
   goldRain.goldenGeyser(toilet.bowlWorldPosition());
-  audio.playToiletFlush();
+  if (!servantMode) audio.playToiletFlush();
   screenShake = 0.24;
   flushCount++;
   const statEl = document.getElementById('stat-flushes');
   if (statEl) statEl.textContent = String(flushCount);
+
+  if (servantMode) {
+    showToast('🚨 SECURITY! A SERVANT TOUCHED THE 24K TOILET — SANITIZE IT WITH CHAMPAGNE!');
+    return;
+  }
 
   const proclamations = [
     '🚽 24K THRONE FLUSHED — LIQUID GOLD VORTEX ENGAGED',
@@ -403,24 +442,59 @@ function applyBlingIntensity(dialValue: number): void {
 }
 
 // ============================================================================
-// 8. WIRE UP DOM BUTTONS, ENTRANCE CURTAIN, DRIVING WARPS & KEYBOARD
+// 8. WIRE UP DOM BUTTONS, VELVET BOUNCER REJECTION & SERVANT'S HATCH APPROACH
 // ============================================================================
 const entranceOverlay = document.getElementById('velvet-entrance')!;
-const enterPalace = (withSound: boolean) => {
+const entranceCard = document.getElementById('entrance-card')!;
+const entranceStepMain = document.getElementById('entrance-step-main')!;
+const entranceStepRejected = document.getElementById('entrance-step-rejected')!;
+
+const enterAsSovereign = (bribed = false) => {
+  servantMode = false;
+  servantBadgeEl.classList.add('hidden');
   entranceOverlay.classList.add('open');
-  if (withSound) {
-    audio.startMusic();
-    audio.playChampagnePop();
-    updateAudioButtons(true);
-  }
+  audio.startMusic();
+  audio.playChampagnePop();
+  updateAudioButtons(true);
+  refreshWealthHud();
   window.setTimeout(() => {
-    goldRain.makeItRain(1.2);
+    goldRain.makeItRain(1.3);
     monument.pulseBling();
+    if (bribed) {
+      showToast('💎 $10M BRIBE ACCEPTED — VELVET ROPES PARTED FOR ROYALTY!');
+    }
   }, 450);
 };
 
-document.getElementById('btn-enter-sound')?.addEventListener('click', () => enterPalace(true));
-document.getElementById('btn-enter-silent')?.addEventListener('click', () => enterPalace(false));
+const enterViaServantHatch = () => {
+  servantMode = true;
+  servantCrawlTimer = 3.2;
+  // Drop camera super low near the floor outside the golden lions so peasants crawl in looking UP!
+  camera.position.set(-12.2, 0.82, 24.5);
+  currentCamLook.set(0, 4.8, -5.0);
+
+  entranceOverlay.classList.add('hatch-open', 'open');
+  servantBadgeEl.classList.remove('hidden');
+  refreshWealthHud();
+
+  window.setTimeout(() => {
+    showToast('🧹 SERVANT’S HATCH OPENED — EYES ON THE FLOOR, DO NOT BREATHE ON THE MARBLE!');
+  }, 400);
+};
+
+document.getElementById('btn-enter-sound')?.addEventListener('click', () => enterAsSovereign(false));
+
+document.getElementById('btn-peasant-attempt')?.addEventListener('click', () => {
+  entranceStepMain.classList.add('hidden');
+  entranceStepRejected.classList.remove('hidden');
+  entranceCard.classList.remove('bouncer-shake');
+  void entranceCard.offsetWidth;
+  entranceCard.classList.add('bouncer-shake');
+});
+
+document.getElementById('btn-bribe-bouncer')?.addEventListener('click', () => enterAsSovereign(true));
+document.getElementById('btn-servant-hatch')?.addEventListener('click', () => enterViaServantHatch());
+document.getElementById('btn-upgrade-royalty')?.addEventListener('click', () => upgradeToRoyalty(true));
 
 document.querySelectorAll('.js-drive-palace').forEach((btn) => {
   btn.addEventListener('click', () => enterDriveMode());
@@ -483,6 +557,10 @@ function updateAudioButtons(playing: boolean): void {
 audioBtn?.addEventListener('click', () => {
   const playing = audio.toggleMusic();
   updateAudioButtons(playing);
+  if (playing && servantMode) {
+    upgradeToRoyalty(false, '👑 SOUND ENABLED — SERVANT PASS UPGRADED TO SOVEREIGN VIP!');
+    return;
+  }
   showToast(playing ? '🎷 DUBAI PENTHOUSE LOUNGE AUDIO ACTIVATED' : '🔇 ROYAL ORCHESTRA SILENCED');
 });
 
@@ -773,31 +851,46 @@ function animate(): void {
   } else if (appMode === 'orbit') {
     controls.update();
   } else {
-    // Guided Scroll Tour Camera
-    const segCount = keyframes.length - 1;
-    const scaled = scrollProgress * segCount;
-    const idx = Math.min(segCount - 1, Math.floor(scaled));
-    const localT = scaled - idx;
-    const smoothT = localT * localT * (3 - 2 * localT);
+    // Guided Scroll Tour Camera (with humiliating low-crawl approach if entering via Servant's Hatch!)
+    if (servantCrawlTimer > 0) {
+      servantCrawlTimer = Math.max(0, servantCrawlTimer - dt);
+      const crawlT = 1 - servantCrawlTimer / 3.2; // 0 -> 1
+      const bob = Math.sin(elapsed * 9) * 0.14 * (1 - crawlT);
+      targetCamPos.set(
+        THREE.MathUtils.lerp(-12.2, keyframes[0].pos.x, crawlT * crawlT),
+        THREE.MathUtils.lerp(0.82, keyframes[0].pos.y, crawlT * crawlT) + bob,
+        THREE.MathUtils.lerp(24.5, keyframes[0].pos.z, crawlT),
+      );
+      targetCamLook.set(0, THREE.MathUtils.lerp(5.2, keyframes[0].look.y, crawlT), -5.0);
+      camera.position.lerp(targetCamPos, Math.min(1, dt * 3.5));
+      currentCamLook.lerp(targetCamLook, Math.min(1, dt * 3.5));
+      camera.lookAt(currentCamLook);
+    } else {
+      const segCount = keyframes.length - 1;
+      const scaled = scrollProgress * segCount;
+      const idx = Math.min(segCount - 1, Math.floor(scaled));
+      const localT = scaled - idx;
+      const smoothT = localT * localT * (3 - 2 * localT);
 
-    targetCamPos.lerpVectors(keyframes[idx].pos, keyframes[idx + 1].pos, smoothT);
-    targetCamLook.lerpVectors(keyframes[idx].look, keyframes[idx + 1].look, smoothT);
+      targetCamPos.lerpVectors(keyframes[idx].pos, keyframes[idx + 1].pos, smoothT);
+      targetCamLook.lerpVectors(keyframes[idx].look, keyframes[idx + 1].look, smoothT);
 
-    const swayX = pointerNDC.x * 0.75 + Math.sin(elapsed * 0.45) * 0.22;
-    const swayY = pointerNDC.y * 0.4 + Math.cos(elapsed * 0.6) * 0.12;
-    targetCamPos.x += swayX;
-    targetCamPos.y += swayY;
+      const swayX = pointerNDC.x * 0.75 + Math.sin(elapsed * 0.45) * 0.22;
+      const swayY = pointerNDC.y * 0.4 + Math.cos(elapsed * 0.6) * 0.12;
+      targetCamPos.x += swayX;
+      targetCamPos.y += swayY;
 
-    camera.position.lerp(targetCamPos, Math.min(1, dt * 4.2));
-    currentCamLook.lerp(targetCamLook, Math.min(1, dt * 4.5));
+      camera.position.lerp(targetCamPos, Math.min(1, dt * 4.2));
+      currentCamLook.lerp(targetCamLook, Math.min(1, dt * 4.5));
 
-    if (screenShake > 0.001) {
-      camera.position.x += (Math.random() - 0.5) * screenShake;
-      camera.position.y += (Math.random() - 0.5) * screenShake;
-      screenShake *= Math.pow(0.08, dt);
+      if (screenShake > 0.001) {
+        camera.position.x += (Math.random() - 0.5) * screenShake;
+        camera.position.y += (Math.random() - 0.5) * screenShake;
+        screenShake *= Math.pow(0.08, dt);
+      }
+
+      camera.lookAt(currentCamLook);
     }
-
-    camera.lookAt(currentCamLook);
   }
 
   composer.render();

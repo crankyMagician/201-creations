@@ -1364,3 +1364,111 @@ body.orbit-active #palace-canvas:active {
   color: #fff2a8;
   white-space: nowrap;
 }
+
+/* ========================================================================= */
+/* VELVET ROPE BOUNCER REJECTION & SERVANT'S HATCH APPROACH                  */
+/* ========================================================================= */
+.entrance-seal-card.bouncer-shake {
+  animation: bouncerShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  border-color: #ff3b52;
+  box-shadow:
+    0 0 0 1px rgba(255, 110, 125, 0.5) inset,
+    0 0 0 6px rgba(20, 4, 6, 0.9),
+    0 0 0 8px rgba(235, 42, 68, 0.72),
+    0 24px 65px rgba(0, 0, 0, 0.9),
+    0 0 46px rgba(255, 35, 65, 0.45);
+}
+
+@keyframes bouncerShake {
+  10%, 90% { transform: translateX(-5px) rotate(-0.8deg); }
+  20%, 80% { transform: translateX(7px) rotate(0.8deg); }
+  30%, 50%, 70% { transform: translateX(-9px) rotate(-1.2deg); }
+  40%, 60% { transform: translateX(9px) rotate(1.2deg); }
+}
+
+.bouncer-alert-pill {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  color: #fff0f2;
+  background: linear-gradient(135deg, #9c071b, #54020d);
+  border: 1.5px solid #ff5c72;
+  padding: 0.4rem 0.9rem;
+  margin-bottom: 1rem;
+  animation: pulseGlow 1.1s ease-in-out infinite;
+}
+
+.denied-stamp {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #ff475e;
+  border: 3px double #ff475e;
+  padding: 0.65rem 1rem;
+  margin: 0 auto 1.1rem;
+  transform: rotate(-2.2deg);
+  background: rgba(82, 4, 14, 0.65);
+  text-shadow: 0 0 16px rgba(255, 55, 80, 0.65);
+  box-shadow: 0 0 24px rgba(255, 45, 70, 0.25);
+}
+
+.bouncer-quote {
+  font-size: 1.14rem;
+  line-height: 1.55;
+  color: #f9e6ba;
+  font-style: italic;
+  margin-bottom: 1.45rem;
+}
+
+/* Servant's Hatch slams straight UP like a clunky service shutter instead of parting smoothly! */
+.velvet-entrance.hatch-open .curtain-left,
+.velvet-entrance.hatch-open .curtain-right {
+  transform: translateY(-108%) !important;
+  transition: transform 0.72s cubic-bezier(0.85, 0, 0.2, 1) !important;
+}
+
+/* Persistent Embarrassing Servant's Pass Badge */
+.servant-badge {
+  position: fixed;
+  top: 6.2rem;
+  left: 1.25rem;
+  z-index: 50;
+  width: 270px;
+  padding: 0.8rem 0.95rem;
+  border-color: #d94a59 !important;
+  pointer-events: auto;
+  animation: toastSlide 0.45s ease;
+}
+
+/* Hide servant badge while driving radar occupies top-left or during minigames */
+body.drive-active .servant-badge,
+body.minigame-active .servant-badge {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sb-header {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #ff99a4;
+  margin-bottom: 0.28rem;
+}
+
+.sb-sub {
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: #ebd7ad;
+  font-style: italic;
+  margin-bottom: 0.65rem;
+}
+
+.sb-btn {
+  width: 100%;
+  padding: 0.52rem 0.65rem !important;
+  font-size: 0.6rem !important;
+}
